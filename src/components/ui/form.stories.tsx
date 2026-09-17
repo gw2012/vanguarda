@@ -27,9 +27,13 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
+// `Form` is `FormProvider` from react-hook-form — a generic context provider,
+// not a visual leaf component. Its prop shape (`UseFormReturn<FieldValues>`)
+// has many required fields (control, watch, handleSubmit, etc.) that make no
+// sense as static Storybook `args`/`argTypes`, so `component` is intentionally
+// omitted from `meta` here — every story below supplies its own `render`.
 const meta = {
   title: 'Primitives/Form',
-  component: Form,
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
@@ -40,7 +44,7 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Form>;
+} satisfies Meta;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -135,7 +139,7 @@ const profileSchema = z.object({
     .min(2, { message: 'Username must be at least 2 characters.' })
     .max(30, { message: 'Username must be at most 30 characters.' }),
   bio: z.string().max(200, { message: 'Bio must be at most 200 characters.' }).optional(),
-  role: z.string({ required_error: 'Please select a role.' }),
+  role: z.string({ error: 'Please select a role.' }),
 });
 
 function ProfileForm() {
@@ -228,14 +232,19 @@ export const Profile: Story = {
 
 const notificationsSchema = z.object({
   type: z.enum(['all', 'mentions', 'none'], {
-    required_error: 'Please select a notification type.',
+    error: 'Please select a notification type.',
   }),
   marketing: z.boolean().default(false),
   security: z.boolean().default(true),
 });
 
 function NotificationsForm() {
-  const form = useForm<z.infer<typeof notificationsSchema>>({
+  // No explicit generic here: zod v4's `.default()` makes the schema's input
+  // type (optional fields) diverge from its output type (fields required by
+  // the default), which conflicts with an explicitly pinned `useForm<...>`
+  // generic. Letting TypeScript infer the field type from `zodResolver` keeps
+  // the input/output types consistent.
+  const form = useForm({
     resolver: zodResolver(notificationsSchema),
     defaultValues: { marketing: false, security: true },
   });

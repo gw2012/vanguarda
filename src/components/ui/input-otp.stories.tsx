@@ -8,24 +8,19 @@ import {
   InputOTPSlot,
 } from '@/components/ui/input-otp';
 
+// `component` is intentionally omitted here: `InputOTP`'s prop type (from the
+// `input-otp` package) is a discriminated union that includes its own
+// `render` prop (`{ render: InputOTPRenderFn } | { children: ReactNode }`),
+// which collides with CSF3's own `render` story field and makes `Meta<typeof
+// InputOTP>` unusable for typed `args`. Every story below supplies its own
+// `render` instead.
 const meta = {
   title: 'Primitives/InputOTP',
-  component: InputOTP,
   tags: ['autodocs'],
   parameters: {
     layout: 'centered',
   },
-  argTypes: {
-    maxLength: {
-      control: 'number',
-      description: 'Total number of OTP characters',
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the OTP input',
-    },
-  },
-} satisfies Meta<typeof InputOTP>;
+} satisfies Meta;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

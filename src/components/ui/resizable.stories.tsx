@@ -12,6 +12,9 @@ const meta = {
   parameters: {
     layout: 'padded',
   },
+  args: {
+    orientation: 'horizontal',
+  },
 } satisfies Meta<typeof ResizablePanelGroup>
 
 export default meta
@@ -20,7 +23,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   render: () => (
     <ResizablePanelGroup
-      direction="horizontal"
+      orientation="horizontal"
       className="min-h-[200px] max-w-md rounded-lg border"
     >
       <ResizablePanel defaultSize={50}>
@@ -41,7 +44,7 @@ export const Default: Story = {
 export const WithHandle: Story = {
   render: () => (
     <ResizablePanelGroup
-      direction="horizontal"
+      orientation="horizontal"
       className="min-h-[200px] max-w-md rounded-lg border"
     >
       <ResizablePanel defaultSize={50}>
@@ -62,7 +65,7 @@ export const WithHandle: Story = {
 export const ThreePanels: Story = {
   render: () => (
     <ResizablePanelGroup
-      direction="horizontal"
+      orientation="horizontal"
       className="min-h-[200px] max-w-xl rounded-lg border"
     >
       <ResizablePanel defaultSize={25}>
@@ -89,7 +92,7 @@ export const ThreePanels: Story = {
 export const Vertical: Story = {
   render: () => (
     <ResizablePanelGroup
-      direction="vertical"
+      orientation="vertical"
       className="min-h-[400px] max-w-sm rounded-lg border"
     >
       <ResizablePanel defaultSize={33}>
@@ -110,7 +113,7 @@ export const Vertical: Story = {
 export const NestedPanels: Story = {
   render: () => (
     <ResizablePanelGroup
-      direction="horizontal"
+      orientation="horizontal"
       className="min-h-[400px] max-w-2xl rounded-lg border"
     >
       <ResizablePanel defaultSize={25} minSize={15}>
@@ -120,7 +123,7 @@ export const NestedPanels: Story = {
       </ResizablePanel>
       <ResizableHandle withHandle />
       <ResizablePanel defaultSize={75}>
-        <ResizablePanelGroup direction="vertical">
+        <ResizablePanelGroup orientation="vertical">
           <ResizablePanel defaultSize={70}>
             <div className="flex h-full items-center justify-center p-4">
               <span className="font-semibold">Editor</span>
@@ -141,7 +144,7 @@ export const NestedPanels: Story = {
 export const WithMinMaxSizes: Story = {
   render: () => (
     <ResizablePanelGroup
-      direction="horizontal"
+      orientation="horizontal"
       className="min-h-[200px] max-w-xl rounded-lg border"
     >
       <ResizablePanel defaultSize={30} minSize={20} maxSize={50}>
@@ -163,7 +166,7 @@ export const WithMinMaxSizes: Story = {
 export const CodeEditorLayout: Story = {
   render: () => (
     <ResizablePanelGroup
-      direction="horizontal"
+      orientation="horizontal"
       className="min-h-[480px] w-full max-w-4xl rounded-lg border"
     >
       <ResizablePanel defaultSize={20} minSize={10} maxSize={30}>
@@ -185,7 +188,7 @@ export const CodeEditorLayout: Story = {
       </ResizablePanel>
       <ResizableHandle withHandle />
       <ResizablePanel defaultSize={55}>
-        <ResizablePanelGroup direction="vertical">
+        <ResizablePanelGroup orientation="vertical">
           <ResizablePanel defaultSize={75}>
             <div className="flex h-full flex-col">
               <div className="border-b px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
