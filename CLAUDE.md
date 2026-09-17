@@ -17,6 +17,35 @@ Vanguarda e uma aplicacao web fullstack moderna em fase inicial (greenfield).
 - **Storage:** Supabase Storage
 - **Runtime:** Node.js v25.6.0 / npm 11.8.0
 
+## Comandos essenciais
+
+```bash
+npm run dev                 # Servidor de dev (http://localhost:3000)
+npm run build                # Build de producao
+npm run start                 # Serve o build de producao
+npm run lint                   # ESLint (eslint-config-next core-web-vitals + typescript)
+npm run typecheck               # tsc --noEmit sobre o app (exclui stories/testes/e2e)
+npm run typecheck:test            # tsc --noEmit sobre testes/e2e/config
+npm run typecheck:storybook         # tsc --noEmit sobre o setup do Storybook
+npm test                              # Vitest (roda uma vez)
+npm run test:watch                      # Vitest em watch mode
+npm run test:coverage                     # Vitest com cobertura (v8) -> ./coverage
+npm run test:e2e                            # Playwright (sobe `npm run dev` automaticamente)
+npm run storybook                             # Storybook dev (porta 6006)
+npm run build-storybook                         # Build estatico do Storybook
+```
+
+Rodar um unico teste:
+
+```bash
+npx vitest run src/app/auth/actions.test.ts     # um arquivo
+npx vitest run -t "nome do teste"               # por nome
+npx playwright test e2e/login.spec.ts           # um arquivo e2e
+npx playwright test -g "nome do teste"          # por nome
+```
+
+**Cobertura (Vitest) e allowlist, nao "tudo em src/"** — `vitest.config.ts` lista explicitamente os arquivos instrumentados em `coverage.include` (hoje: actions de auth/dashboard, paginas login/signup, `storage.ts` e os middlewares). Um arquivo novo com teste so aparece no relatorio de cobertura se for adicionado a essa lista (ver `.claude/agent-memory/qa/testing-patterns.md`).
+
 ## Decisoes tecnicas tomadas
 
 1. App Router (e nao Pages Router) — padrao moderno do Next.js
@@ -33,6 +62,33 @@ Vanguarda e uma aplicacao web fullstack moderna em fase inicial (greenfield).
 - Manter `TASKS.md` atualizado a cada etapa concluida
 - Variaveis de ambiente sensiveis nunca no repositorio (usar `.env.local`)
 - Commits em portugues ou ingles (a definir com o usuario)
+
+## Arquitetura de codigo
+
+- **3 Supabase clients, um por contexto de execucao — nunca misturar:**
+  - `src/lib/supabase/client.ts` — browser, para Client Components
+  - `src/lib/supabase/server.ts` — Server Components/Server Actions, usa `cookies()` do `next/headers`
+  - `src/lib/supabase/middleware.ts` — `updateSession()`, chamado por `src/middleware.ts` apenas para refresh de sessao
+  - Todos tipados com `Database` (`src/lib/supabase/database.types.ts`); regenerar tipos ao alterar o schema (agente `devops` / skill `/db-migration`)
+
+- **Protecao de rotas** em `src/middleware.ts`: roda `updateSession()`, depois checa auth so para prefixos em `protectedRoutes` (hoje so `/dashboard`) e redireciona para `/login?next=<path>` se nao houver usuario. Nova rota protegida = adicionar o prefixo a essa lista.
+
+- **Server Actions concentram mutacoes** (`"use server"`, ex.: `src/app/auth/actions.ts`, `src/app/dashboard/actions.ts`): validar `FormData` com `zod` antes de chamar o Supabase; em erro, usar `redirect()` com mensagem via query string (nao lancar excecao para o form).
+
+- **Acesso a dados** em `src/lib/supabase/queries/<dominio>.ts` (ex.: `profiles.ts`) e `src/lib/supabase/storage.ts`: sempre SELECT explicito de colunas, erros propagados com `throw error`.
+
+- **RLS obrigatoria** em toda tabela/bucket novo, com policies por `auth.uid()` (ver migrations `create_profiles_table_with_rls`, `create_avatars_bucket_and_policies` como referencia). Migrations via skill `/db-migration`.
+
+- **Security headers** globais (CSP, X-Frame-Options, HSTS etc.) definidos em `next.config.ts` — atualizar a CSP ao adicionar um dominio externo novo (fonts, imagens, APIs).
+
+- **Alias de import:** `@/*` -> `src/*` (`tsconfig.json`).
+
+- **Testes:**
+  - Unit/integration: Vitest + Testing Library + jsdom, arquivos `*.test.ts(x)` colocados junto do codigo (`src/**/*.test.{ts,tsx}`)
+  - E2E: Playwright em `e2e/`, sobe `npm run dev` automaticamente via `webServer`
+  - Componentes: Storybook, `*.stories.tsx` junto de cada componente em `src/components/ui/`
+
+- **Nota Next.js 16:** `middleware` esta deprecado em favor de `proxy`; `src/middleware.ts` ainda usa a API antiga (migrar quando decidido — ver `TASKS.md`).
 
 ## Performance Web
 
